@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RMS — Repositorio Multimedia de Sonido</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #08090f;
+      --surface: #101220;
+      --surface2: #181b30;
+      --border: rgba(255,255,255,0.08);
+      --text: #f0f1f8;
+      --muted: #7a82a8;
+      --c1: #ff4d6d;
+      --c2: #ff9f1c;
+      --c3: #ffe455;
+      --c4: #2de370;
+      --c5: #00d4ff;
+      --c6: #7c6dfa;
+      --c7: #f865f8;
+      --c8: #ff6b35;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh; overflow-x: hidden;
+    }
+
+    /* NOISE */
+    body::before {
+      content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      opacity: 0.032;
+    }
+
+    /* BLOBS */
+    .blobs { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .blob { position: absolute; border-radius: 50%; filter: blur(110px); opacity: 0.13; animation: blobFloat 22s ease-in-out infinite alternate; }
+    .b1 { width:700px;height:700px;background:var(--c6);top:-260px;left:-180px;animation-delay:0s; }
+    .b2 { width:520px;height:520px;background:var(--c1);bottom:-160px;right:-140px;animation-delay:-8s; }
+    .b3 { width:400px;height:400px;background:var(--c5);top:42%;left:52%;animation-delay:-15s; }
+    .b4 { width:320px;height:320px;background:var(--c4);bottom:22%;left:8%;animation-delay:-4s; }
+    @keyframes blobFloat { from{transform:translate(0,0)scale(1);} to{transform:translate(38px,22px)scale(1.09);} }
+
+    /* WAVEFORM FOOTER DECO */
+    .wave-deco { position:fixed;bottom:0;left:0;right:0;height:72px;z-index:0;pointer-events:none;opacity:.22; }
+
+    /* PAGE */
+    .page { position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:0 28px 100px; }
+
+    /* ── HEADER ── */
+    header { padding:60px 0 48px; animation:fadeUp .7s ease both; }
+
+    .logo-row { display:flex;align-items:center;gap:14px;margin-bottom:24px; }
+    .logo-mark {
+      width:54px;height:54px;border-radius:15px;flex-shrink:0;
+      display:flex;align-items:center;justify-content:center;font-size:1.6rem;
+      background:linear-gradient(135deg,var(--c6),var(--c7));
+      box-shadow:0 0 32px rgba(124,109,250,.5);
+    }
+    .logo-text { display:flex;flex-direction:column; }
+    .logo-abbr {
+      font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:900;line-height:1;letter-spacing:-.02em;
+      background:linear-gradient(90deg,var(--c6),var(--c7));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    }
+    .logo-full { font-size:.7rem;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;margin-top:3px; }
+
+    h1 {
+      font-family:'Syne',sans-serif;font-size:clamp(2.6rem,6.5vw,5rem);
+      font-weight:900;line-height:1;letter-spacing:-.03em;margin-bottom:16px;
+    }
+    .line1 { display:block;color:var(--text); }
+    .line2 {
+      display:block;
+      background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3),var(--c4),var(--c5),var(--c6),var(--c7));
+      background-size:200% auto;
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+      animation:gradShift 5s linear infinite;
+    }
+    @keyframes gradShift { to{background-position:200% center;} }
+
+    .subtitle { color:var(--muted);font-size:1rem;line-height:1.65;max-width:500px;margin-bottom:28px; }
+
+    .stats-bar {
+      display:flex;align-items:center;gap:24px;flex-wrap:wrap;
+      padding:14px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+    }
+    .stat { display:flex;align-items:center;gap:8px; }
+    .stat-num {
+      font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:900;
+      background:linear-gradient(135deg,var(--c5),var(--c6));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    }
+    .stat-label { font-size:.78rem;color:var(--muted); }
+    .stat-div { width:1px;height:28px;background:var(--border); }
+
+    /* ── TOOLBAR ── */
+    .toolbar { display:flex;gap:12px;flex-wrap:wrap;margin:32px 0 22px; animation:fadeUp .6s .1s ease both; }
+    .search-wrap {
+      display:flex;align-items:center;
+      background:var(--surface2);border:1px solid var(--border);
+      border-radius:12px;overflow:hidden;flex:1;min-width:200px;max-width:340px;
+      transition:border-color .2s;
+    }
+    .search-wrap:focus-within { border-color:var(--c6); }
+    .search-wrap svg { margin-left:13px;flex-shrink:0;color:var(--muted); }
+    .search-wrap input {
+      background:none;border:none;outline:none;color:var(--text);
+      font-family:'DM Sans',sans-serif;font-size:.92rem;padding:11px 14px;width:100%;
+    }
+    .search-wrap input::placeholder { color:var(--muted); }
+
+    .pills { display:flex;gap:7px;flex-wrap:wrap;align-items:center; }
+    .pill {
+      padding:7px 15px;border-radius:99px;font-size:.78rem;font-weight:500;
+      border:1.5px solid var(--border);background:var(--surface2);
+      color:var(--muted);cursor:pointer;transition:all .2s;white-space:nowrap;
+    }
+    .pill.on, .pill:hover { background:var(--c6);border-color:var(--c6);color:#fff; }
+
+    /* ── SECTION LABEL ── */
+    .sec-label { font-size:.68rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:18px; animation:fadeUp .6s .15s ease both; }
+
+    /* ── GRID ── */
+    .grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:16px; animation:fadeUp .6s .2s ease both; }
+
+    /* ── CARD ── */
+    .card {
+      background:var(--surface);border:1px solid var(--border);
+      border-radius:22px;padding:26px 22px 20px;
+      cursor:pointer;position:relative;overflow:hidden;
+      transition:transform .28s cubic-bezier(.34,1.56,.64,1),box-shadow .28s,border-color .28s;
+    }
+    .card::before {
+      content:'';position:absolute;top:-65px;right:-65px;
+      width:190px;height:190px;border-radius:50%;
+      background:var(--cc,var(--c6));opacity:.11;
+      transition:opacity .3s,transform .3s;
+    }
+    .card::after {
+      content:'';position:absolute;bottom:0;left:0;right:0;height:3px;
+      background:linear-gradient(90deg,var(--cc,var(--c6)),transparent);
+      opacity:0;transition:opacity .3s;
+    }
+    .card:hover { transform:translateY(-6px) scale(1.013); border-color:var(--cc,var(--c6)); box-shadow:0 22px 60px rgba(0,0,0,.45); }
+    .card:hover::before { opacity:.22;transform:scale(1.16); }
+    .card:hover::after { opacity:1; }
+
+    .card-top { display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px; }
+    .card-icon {
+      width:50px;height:50px;border-radius:14px;
+      display:flex;align-items:center;justify-content:center;font-size:1.5rem;
+      background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);
+    }
+    .card-cat {
+      font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+      padding:4px 10px;border-radius:99px;
+      background:rgba(255,255,255,.07);
+      color:var(--cc,var(--c6));border:1px solid rgba(255,255,255,.1);
+    }
+    .card h2 { font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:800;margin-bottom:5px;letter-spacing:-.01em;line-height:1.25; }
+    .card-desc { color:var(--muted);font-size:.83rem;line-height:1.55;margin-bottom:18px; }
+    .card-footer { display:flex;align-items:center;justify-content:space-between;gap:8px; }
+    .card-tags { display:flex;flex-wrap:wrap;gap:5px; }
+    .tag { font-size:.67rem;font-weight:500;padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.05);color:var(--muted);border:1px solid var(--border); }
+    .card-btn {
+      width:32px;height:32px;border-radius:10px;flex-shrink:0;
+      display:flex;align-items:center;justify-content:center;
+      background:rgba(255,255,255,.07);color:var(--cc,var(--c6));font-size:1rem;
+      transition:background .2s,transform .2s,color .2s;
+    }
+    .card:hover .card-btn { background:var(--cc,var(--c6));color:#fff;transform:rotate(45deg); }
+
+    /* ── MODAL ── */
+    .overlay {
+      position:fixed;inset:0;z-index:200;
+      background:rgba(0,0,0,.78);backdrop-filter:blur(8px);
+      display:flex;align-items:center;justify-content:center;
+      padding:24px;opacity:0;pointer-events:none;transition:opacity .25s;
+    }
+    .overlay.open { opacity:1;pointer-events:all; }
+    .modal {
+      background:var(--surface);border:1px solid var(--border);
+      border-radius:26px;width:100%;max-width:620px;
+      padding:36px 32px;position:relative;
+      transform:translateY(28px) scale(.96);
+      transition:transform .32s cubic-bezier(.34,1.56,.64,1);
+      max-height:92vh;overflow-y:auto;
+    }
+    .overlay.open .modal { transform:translateY(0) scale(1); }
+    .modal-bar {
+      position:absolute;top:0;left:32px;right:32px;height:3px;
+      border-radius:99px;
+      background:linear-gradient(90deg,var(--mc,var(--c6)),transparent);
+    }
+    .modal-header { display:flex;align-items:flex-start;gap:16px;margin-bottom:28px;padding-top:10px; }
+    .m-icon {
+      width:60px;height:60px;border-radius:18px;flex-shrink:0;
+      display:flex;align-items:center;justify-content:center;font-size:1.9rem;
+      background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+    }
+    .m-title { font-family:'Syne',sans-serif;font-size:1.42rem;font-weight:900;line-height:1.1; }
+    .m-sub { color:var(--muted);font-size:.87rem;margin-top:4px;line-height:1.5; }
+    .close-btn {
+      position:absolute;top:18px;right:18px;
+      background:var(--surface2);border:1px solid var(--border);
+      color:var(--muted);border-radius:10px;width:36px;height:36px;
+      display:flex;align-items:center;justify-content:center;
+      cursor:pointer;font-size:1rem;transition:background .2s,color .2s;
+    }
+    .close-btn:hover { background:rgba(255,255,255,.1);color:var(--text); }
+    .sub-label { font-size:.67rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:12px; }
+    .sub-list { display:flex;flex-direction:column;gap:9px; }
+    .sub-item {
+      display:flex;align-items:center;gap:14px;
+      background:var(--surface2);border:1px solid var(--border);
+      border-radius:15px;padding:15px 18px;
+      text-decoration:none;color:inherit;
+      transition:border-color .2s,background .2s,transform .2s;
+    }
+    .sub-item:hover { border-color:var(--mc,var(--c6));background:rgba(255,255,255,.03);transform:translateX(5px); }
+    .sub-ico { font-size:1.45rem;flex-shrink:0;width:36px;text-align:center; }
+    .sub-info { flex:1; }
+    .sub-name { font-family:'Syne',sans-serif;font-size:.95rem;font-weight:800; }
+    .sub-desc { color:var(--muted);font-size:.79rem;margin-top:2px; }
+    .sub-arr { color:var(--mc,var(--c6));font-size:1.1rem;opacity:0;transition:opacity .2s,transform .2s; }
+    .sub-item:hover .sub-arr { opacity:1;transform:translateX(4px); }
+
+    /* EMPTY */
+    .empty { grid-column:1/-1;padding:52px 0;text-align:center;color:var(--muted); }
+    .empty-ico { font-size:2.6rem;margin-bottom:12px; }
+
+    /* FOOTER */
+    footer {
+      margin-top:72px;padding-top:32px;border-top:1px solid var(--border);
+      display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+      animation:fadeUp .6s .4s ease both;
+    }
+    .footer-brand {
+      font-family:'Syne',sans-serif;font-weight:900;font-size:.95rem;
+      background:linear-gradient(90deg,var(--c6),var(--c7));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    }
+    footer p { color:var(--muted);font-size:.8rem; }
+
+    ::-webkit-scrollbar { width:6px; }
+    ::-webkit-scrollbar-thumb { background:var(--surface2);border-radius:99px; }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(22px);} to{opacity:1;transform:translateY(0);} }
+
+    @media(max-width:580px){
+      .page{padding:0 16px 80px;}
+      header{padding:38px 0 32px;}
+      .modal{padding:26px 18px;}
+      .stat-div{display:none;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- Ambient -->
+<div class="blobs">
+  <div class="blob b1"></div><div class="blob b2"></div>
+  <div class="blob b3"></div><div class="blob b4"></div>
+</div>
+
+<!-- Waveform deco -->
+<svg class="wave-deco" viewBox="0 0 1440 72" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M0 36 Q36 8 72 36 Q108 64 144 36 Q180 8 216 36 Q252 64 288 36 Q324 8 360 36 Q396 64 432 36 Q468 8 504 36 Q540 64 576 36 Q612 8 648 36 Q684 64 720 36 Q756 8 792 36 Q828 64 864 36 Q900 8 936 36 Q972 64 1008 36 Q1044 8 1080 36 Q1116 64 1152 36 Q1188 8 1224 36 Q1260 64 1296 36 Q1332 8 1368 36 Q1404 64 1440 36" stroke="url(#wg)" stroke-width="2.5"/>
+  <defs>
+    <linearGradient id="wg" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff4d6d"/>
+      <stop offset="18%" stop-color="#ff9f1c"/>
+      <stop offset="36%" stop-color="#ffe455"/>
+      <stop offset="54%" stop-color="#2de370"/>
+      <stop offset="72%" stop-color="#00d4ff"/>
+      <stop offset="88%" stop-color="#7c6dfa"/>
+      <stop offset="100%" stop-color="#f865f8"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<!-- PAGE -->
+<div class="page">
+
+  <header>
+    <div class="logo-row">
+      <div class="logo-mark">🎛️</div>
+      <div class="logo-text">
+        <span class="logo-abbr">RMS</span>
+        <span class="logo-full">Repositorio Multimedia de Sonido</span>
+      </div>
+    </div>
+    <h1>
+      <span class="line1">Tu biblioteca de</span>
+      <span class="line2">Ingeniería en Sonido</span>
+    </h1>
+    <p class="subtitle">Apuntes, libros, ejercicios y pruebas de años anteriores de todas tus asignaturas, organizadas y listas para estudiar.</p>
+    <div class="stats-bar">
+      <div class="stat"><span class="stat-num" id="statCount">17</span><span class="stat-label">asignaturas</span></div>
+      <div class="stat-div"></div>
+      <div class="stat"><span class="stat-num">4</span><span class="stat-label">tipos de material</span></div>
+      <div class="stat-div"></div>
+      <div class="stat"><span class="stat-num">∞</span><span class="stat-label">horas de estudio</span></div>
+    </div>
+  </header>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input id="searchInput" type="text" placeholder="Buscar asignatura…" oninput="filter()">
+    </div>
+    <div class="pills">
+      <button class="pill on"  onclick="setCat('all',this)">Todas</button>
+      <button class="pill"     onclick="setCat('mat',this)">Matemáticas</button>
+      <button class="pill"     onclick="setCat('audio',this)">Audio & Sonido</button>
+      <button class="pill"     onclick="setCat('fis',this)">Física</button>
+      <button class="pill"     onclick="setCat('mus',this)">Música</button>
+      <button class="pill"     onclick="setCat('ing',this)">Ingeniería</button>
+    </div>
+  </div>
+
+  <p class="sec-label" id="secLabel">Mostrando 17 asignaturas</p>
+  <div class="grid" id="grid"></div>
+
+  <footer>
+    <span class="footer-brand">RMS — Repositorio Multimedia de Sonido</span>
+    <p>Hecho con 🎧 · Actualizado 2025</p>
+  </footer>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="closeOnBg(event)">
+  <div class="modal" id="modal">
+    <div class="modal-bar" id="mBar"></div>
+    <button class="close-btn" onclick="closeModal()">✕</button>
+    <div class="modal-header">
+      <div class="m-icon" id="mIcon"></div>
+      <div><div class="m-title" id="mTitle"></div><div class="m-sub" id="mSub"></div></div>
+    </div>
+    <p class="sub-label">Selecciona el tipo de material</p>
+    <div class="sub-list" id="mList"></div>
+  </div>
+</div>
+
+<script>
+// ── DATA ─────────────────────────────────────────────────────────────────────
+// "cat": mat | audio | fis | mus | ing
+// "folder": nombre de la carpeta en tu repo GitHub (sin espacios)
+const SUBJECTS = [
+  { name:"Programación",                             icon:"💻", desc:"Fundamentos de código, algoritmos y estructuras de datos aplicadas al audio.",             color:"#7c6dfa", cat:"ing",   folder:"programacion" },
+  { name:"Introducción al Audio",                    icon:"🔊", desc:"Conceptos fundamentales del sonido, percepción auditiva y análisis de señales.",           color:"#00d4ff", cat:"audio", folder:"intro-audio" },
+  { name:"Taller de Práctica Auditiva",              icon:"👂", desc:"Entrenamiento del oído: intervalos, timbres, dinámica y espacio sonoro.",                  color:"#f865f8", cat:"audio", folder:"practica-auditiva" },
+  { name:"Cálculo Diferencial",                      icon:"📈", desc:"Límites, derivadas y sus aplicaciones en señales continuas y sistemas.",                   color:"#ff4d6d", cat:"mat",   folder:"calculo-diferencial" },
+  { name:"Álgebra",                                  icon:"🔢", desc:"Fundamentos algebraicos: polinomios, sistemas de ecuaciones y números complejos.",         color:"#ff9f1c", cat:"mat",   folder:"algebra" },
+  { name:"Física Mecánica",                          icon:"⚙️", desc:"Cinemática, dinámica, trabajo, energía y movimiento oscilatorio.",                         color:"#2de370", cat:"fis",   folder:"fisica-mecanica" },
+  { name:"Cálculo Integral",                         icon:"∫",  desc:"Integrales, técnicas de integración y aplicaciones en señales.",                           color:"#ffe455", cat:"mat",   folder:"calculo-integral" },
+  { name:"Álgebra Lineal",                           icon:"🧮", desc:"Vectores, matrices, transformaciones lineales y espacios vectoriales.",                    color:"#ff6b35", cat:"mat",   folder:"algebra-lineal" },
+  { name:"Cálculo Multivariable",                    icon:"🌐", desc:"Funciones de varias variables, gradientes e integrales múltiples.",                        color:"#a29bfe", cat:"mat",   folder:"calculo-multivariable" },
+  { name:"Circuitos Eléctricos",                     icon:"⚡", desc:"Análisis de circuitos AC/DC, filtros pasivos, redes y teoremas de circuitos.",              color:"#ffe455", cat:"ing",   folder:"circuitos-electricos" },
+  { name:"Síntesis de Sonido",                       icon:"🎛️", desc:"Técnicas de síntesis: substractiva, FM, aditiva, granular y síntesis física.",              color:"#f865f8", cat:"audio", folder:"sintesis-sonido" },
+  { name:"Física Acústica",                          icon:"〰️", desc:"Propagación del sonido, reflexión, difracción, absorción y reverberación.",                 color:"#00d4ff", cat:"fis",   folder:"fisica-acustica" },
+  { name:"Ecuaciones Diferenciales",                 icon:"📉", desc:"EDOs y EDPs: modelado de sistemas físicos, circuitos y vibraciones mecánicas.",             color:"#ff4d6d", cat:"mat",   folder:"ecuaciones-diferenciales" },
+  { name:"Transducción Electro-Mecano-Acústica",     icon:"🎙️", desc:"Principios físicos de micrófonos, parlantes y todo tipo de transductores.",                color:"#2de370", cat:"ing",   folder:"transduccion" },
+  { name:"Cajas Acústicas",                          icon:"📦", desc:"Diseño y modelado de recintos para parlantes: bass reflex, carga acústica y más.",         color:"#ff6b35", cat:"ing",   folder:"cajas-acusticas" },
+  { name:"Armonía",                                  icon:"🎵", desc:"Teoría armónica, acordes, progresiones tonales y análisis musical.",                       color:"#f865f8", cat:"mus",   folder:"armonia" },
+  { name:"Audio Digital",                            icon:"💾", desc:"Muestreo, cuantización, formatos de audio y procesamiento digital de señales (DSP).",      color:"#7c6dfa", cat:"audio", folder:"audio-digital" },
+];
+
+const SUBCATS = [
+  { icon:"📝", name:"Apuntes",                         desc:"Resúmenes, notas de clase y esquemas",                    folder:"apuntes" },
+  { icon:"📄", name:"Pruebas y Trabajos Anteriores",   desc:"Evaluaciones, trabajos y controles de años previos",      folder:"pruebas" },
+  { icon:"📚", name:"Libros",                          desc:"Textos, manuales, PDFs y bibliografía recomendada",       folder:"libros" },
+  { icon:"✏️", name:"Ejercicios de Estudio",           desc:"Guías, problemas resueltos y sets de práctica",           folder:"ejercicios" },
+];
+
+const CAT_LABEL = { mat:"Matemáticas", audio:"Audio & Sonido", fis:"Física", mus:"Música", ing:"Ingeniería" };
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let activeCat = 'all';
+let query     = '';
+
+function filtered() {
+  return SUBJECTS.filter(s => {
+    const mc = activeCat === 'all' || s.cat === activeCat;
+    const mq = !query || s.name.toLowerCase().includes(query) || s.desc.toLowerCase().includes(query) || s.cat.includes(query);
+    return mc && mq;
+  });
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function render() {
+  const list = filtered();
+  const grid = document.getElementById('grid');
+  const lbl  = document.getElementById('secLabel');
+  lbl.textContent = `Mostrando ${list.length} asignatura${list.length !== 1 ? 's' : ''}`;
+  grid.innerHTML = '';
+
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty"><div class="empty-ico">🔍</div>No se encontraron asignaturas.</div>`;
+    return;
+  }
+
+  list.forEach((s, i) => {
+    const d = document.createElement('div');
+    d.className = 'card';
+    d.style.cssText = `--cc:${s.color};animation:fadeUp .5s ${i*.04}s ease both`;
+    d.innerHTML = `
+      <div class="card-top">
+        <div class="card-icon">${s.icon}</div>
+        <span class="card-cat">${CAT_LABEL[s.cat] || s.cat}</span>
+      </div>
+      <h2>${s.name}</h2>
+      <p class="card-desc">${s.desc}</p>
+      <div class="card-footer">
+        <div class="card-tags">${['Apuntes','Libros','Ejercicios'].map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+        <div class="card-btn">↗</div>
+      </div>`;
+    d.addEventListener('click', () => openModal(s));
+    grid.appendChild(d);
+  });
+}
+
+render();
+
+// ── FILTER ────────────────────────────────────────────────────────────────────
+function setCat(cat, btn) {
+  activeCat = cat;
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('on'));
+  btn.classList.add('on');
+  render();
+}
+function filter() {
+  query = document.getElementById('searchInput').value.toLowerCase().trim();
+  render();
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────────────────
+function openModal(s) {
+  const modal = document.getElementById('modal');
+  modal.style.setProperty('--mc', s.color);
+  document.getElementById('mIcon').textContent  = s.icon;
+  document.getElementById('mTitle').textContent = s.name;
+  document.getElementById('mSub').textContent   = s.desc;
+
+  const list = document.getElementById('mList');
+  list.innerHTML = '';
+  SUBCATS.forEach(sub => {
+    // ⚠️ Ajusta la ruta base si tu repo no está en la raíz del dominio.
+    // Ejemplo: si tu URL es  username.github.io/rms/
+    // cambia "./" por "./rms/" o usa rutas relativas según tu estructura.
+    const a = document.createElement('a');
+    a.className = 'sub-item';
+    a.href      = `./${s.folder}/${sub.folder}/`;
+    a.target    = '_blank';
+    a.innerHTML = `
+      <span class="sub-ico">${sub.icon}</span>
+      <div class="sub-info">
+        <div class="sub-name">${sub.name}</div>
+        <div class="sub-desc">${sub.desc}</div>
+      </div>
+      <span class="sub-arr">→</span>`;
+    list.appendChild(a);
+  });
+
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function closeOnBg(e) { if (e.target === document.getElementById('overlay')) closeModal(); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
